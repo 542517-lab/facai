@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>集中度AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+    <h1>集中度測定</h1>
+    <video id="camera" autoplay playsinline width="320"></video>
+    <canvas id="capture" style="display:none;"></canvas>
+
+    <h2>現在の集中度: <span id="score">--</span>%</h2>
+    <canvas id="chart" width="600" height="300"></canvas>
+
+    <script>
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function(stream) {
+                document.getElementById("camera").srcObject = stream;
+            })
+            .catch(function(error) {
+                alert("カメラを使えませんでした: " + error.message);
+            });
+
+        const chart = new Chart(document.getElementById("chart"), {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "集中度",
+                    data: [],
+                    borderColor: "blue",
+                    fill: false
+                }]
+            },
+            options: {
+                scales: {
+                    y: { min: 0, max: 100 }
+                }
+            }
+        });
+
+        let time = 0;
+
+        function captureAndSend() {
+            const video = document.getElementById("camera");
+            const canvas = document.getElementById("capture");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL("image/jpeg", 0.7);
+
+            fetch("/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: imageData })
+            })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    document.getElementById("score").textContent = data.score;
+                    chart.data.labels.push(time);
+                    chart.data.datasets[0].data.push(data.score);
+                    chart.update();
+                    time = time + 2;
+                });
+        }
+
+        setInterval(captureAndSend, 2000);
+    </script>
+</body>
+</html>

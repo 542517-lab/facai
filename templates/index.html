@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>集中度AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+    <h1>集中度AI</h1>
+
+    <video id="camera" autoplay playsinline width="320"></video>
+    <canvas id="capture" style="display:none;"></canvas>
+
+    <h2>現在の集中度: <span id="score">--</span>%</h2>
+    <p>状態: <span id="status">待機中</span></p>
+
+    <canvas id="chart" width="800" height="300"></canvas>
+
+    <h3>学習データ収集</h3>
+    <button onclick="setMode('1')">集中スタート</button>
+    <button onclick="setMode('0')">休憩スタート</button>
+    <button onclick="setMode(null)">記録ストップ</button>
+    <p>モード: <span id="mode">停止中</span> / 記録数: <span id="count">0</span></p>
+
+    <script>
+        let currentMode = null;
+        let time = 0;
+        let recentScores = [];
+        const WINDOW_SIZE = 10;
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function(stream) {
+                document.getElementById("camera").srcObject = stream;
+            })
+            .catch(function(error) {
+                alert("カメラを使えませんでした: " + error.message);
+            });
+
+        const chart = new Chart(document.getElementById("chart"), {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "集中度（平滑化）",
+                    data: [],
+                    borderColor: "blue",
+                    fill: false,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                animation: false,
+                scales: {
+                    y: { min: 0, max: 100 }
+                }
+            }
+        });
+
+        function setMode(mode) {
+            currentMode = mode;
+            const modeText = document.getElementById("mode");
+            if (mode === "1") {
+                modeText.textContent = "集中モード（記録中）";
+            } else if (mode === "0") {
+                modeText.textContent = "休憩モード（記録中）";
+            } else {
+                modeText.textContent = "停止中";
+            }
+        }
+
+        function smooth(newScore) {
+            recentScores.push(newScore);
+            if (recentScores.length > WINDOW_SIZE) {
+                recentScores.shift();
+            }
+            let total = 0;
+            for (let i = 0; i < recentScores.length; i++) {
+                total = total + recentScores[i];
+            }
+            return Math.round(total / recentScores.length);
+        }
+
+        function captureAndSend() {
+            const video = document.getElementById("camera");
+            const canvas = document.getElementById("capture");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL("image/jpeg", 0.7);
+
+            fetch("/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: imageData, mode: currentMode })
+            })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.detected) {
+                        const smoothed = smooth(data.score);
+                        document.getElementById("score").textContent = smoothed;
+                        document.getElementById("status").textContent =
+                            smoothed >= 50 ? "集中しています" : "集中が切れています";
+
+                        chart.data.labels.push(time);
+                        chart.data.datasets[0].data.push(smoothed);
+                        if (chart.data.labels.length > 100) {
+                            chart.data.labels.shift();
+                            chart.data.datasets[0].data.shift();
+                        }
+                        chart.update();
+                        time = time + 2;
+                    } else {
+                        document.getElementById("status").textContent = "体が検出されていません";
+                    }
+
+                    if (data.count !== null) {
+                        document.getElementById("count").textContent = data.count;
+                    }
+                });
+        }
+
+        setInterval(captureAndSend, 2000);
+    </script>
+</body>
+</html>
