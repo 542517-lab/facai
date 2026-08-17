@@ -78,6 +78,11 @@ the chrome flag "unsafely-treat-insecure-origin-as-secure" to allow it.
 - Class imbalance is real. My first dataset was 1790:70, which would have
   taught the model to always answer "focused". I collected more resting
   data and used class_weight="balanced".
+  - Removing a feature can be the right call. I implemented a real-time
+  skeleton overlay on the camera feed. It looked impressive, but the
+  2-second update interval made it lag visibly, and it did not help the
+  user understand their focus level at all. I removed it. A feature that
+  only looks good is not worth the screen space.
 
 ## Future work
 

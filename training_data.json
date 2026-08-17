@@ -31678,5 +31678,41 @@
       "head_forward": 0.159
     },
     "label": 0
+  },
+  {
+    "time": "2026-08-17T15:34:36.736433",
+    "features": {
+      "nose_x": 0.907,
+      "nose_y": 0.508,
+      "shoulder_x": 0.375,
+      "shoulder_y": 0.752,
+      "head_drop": -0.244,
+      "head_forward": 0.532
+    },
+    "label": 1
+  },
+  {
+    "time": "2026-08-17T15:34:38.666753",
+    "features": {
+      "nose_x": 0.904,
+      "nose_y": 0.507,
+      "shoulder_x": 0.376,
+      "shoulder_y": 0.757,
+      "head_drop": -0.25,
+      "head_forward": 0.528
+    },
+    "label": 1
+  },
+  {
+    "time": "2026-08-17T15:34:40.751804",
+    "features": {
+      "nose_x": 0.904,
+      "nose_y": 0.509,
+      "shoulder_x": 0.369,
+      "shoulder_y": 0.755,
+      "head_drop": -0.246,
+      "head_forward": 0.535
+    },
+    "label": 1
   }
 ]
