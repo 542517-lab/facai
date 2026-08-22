@@ -33,12 +33,17 @@ def save_record(features, label):
         json.dump(records, f, ensure_ascii=False, indent=2)
 
     return len(records)
-
+def save_session(score):
+    entry = {
+        "time": datetime.now().isoformat(),
+        "score": score
+    }
+    with open("session_log.jsonl", "a") as f:
+        f.write(json.dumps(entry) + "\n")
 
 @app.route("/")
 def index():
     return render_template("index.html")
-
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
@@ -80,7 +85,7 @@ def analyze():
         row = [[features[name] for name in FEATURE_NAMES]]
         proba = model.predict_proba(row)[0][1]
         score = round(proba * 100)
-
+        save_session(score)
     mode = data.get("mode")
     count = None
     if detected and mode in ["1", "0"]:

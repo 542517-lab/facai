@@ -31714,5 +31714,53 @@
       "head_forward": 0.535
     },
     "label": 1
+  },
+  {
+    "time": "2026-08-17T17:25:13.526109",
+    "features": {
+      "nose_x": 0.608,
+      "nose_y": 0.5,
+      "shoulder_x": 0.936,
+      "shoulder_y": 0.94,
+      "head_drop": -0.44,
+      "head_forward": -0.328
+    },
+    "label": 1
+  },
+  {
+    "time": "2026-08-17T17:25:15.538945",
+    "features": {
+      "nose_x": 0.608,
+      "nose_y": 0.508,
+      "shoulder_x": 0.936,
+      "shoulder_y": 0.94,
+      "head_drop": -0.433,
+      "head_forward": -0.328
+    },
+    "label": 1
+  },
+  {
+    "time": "2026-08-17T17:25:17.543059",
+    "features": {
+      "nose_x": 0.601,
+      "nose_y": 0.642,
+      "shoulder_x": 0.93,
+      "shoulder_y": 0.94,
+      "head_drop": -0.298,
+      "head_forward": -0.328
+    },
+    "label": 1
+  },
+  {
+    "time": "2026-08-17T17:25:35.499651",
+    "features": {
+      "nose_x": 0.669,
+      "nose_y": 0.496,
+      "shoulder_x": 0.235,
+      "shoulder_y": 0.935,
+      "head_drop": -0.439,
+      "head_forward": 0.434
+    },
+    "label": 0
   }
 ]
